@@ -1,0 +1,86 @@
+# ===================================================================
+# NetworkPolicies : segmentation réseau au niveau pod.
+# Nécessite un CNI qui supporte les NetworkPolicy (Calico, Cilium...).
+# Avec Minikube, activer : minikube start --cni=calico
+# ===================================================================
+
+# 1) Par défaut, refuser tout trafic entrant dans le namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: inventory
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# 2) product-service : accepte les requêtes depuis l'Ingress NGINX
+#    et depuis order-service uniquement
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-product-service
+  namespace: inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: product-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app: order-service
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# 3) order-service : accepte les requêtes depuis l'Ingress NGINX uniquement
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-order-service
+  namespace: inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: order-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8081
+---
+# 4) MySQL : accepte uniquement les pods applicatifs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mysql
+  namespace: inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: mysql
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: product-service
+        - podSelector:
+            matchLabels:
+              app: order-service
+      ports:
+        - protocol: TCP
+          port: 3306

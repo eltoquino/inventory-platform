@@ -1,0 +1,75 @@
+# ===================================================================
+# RBAC : ServiceAccount applicatif + Role + RoleBinding
+# Principe du moindre privilège : les pods n'ont que le strict
+# nécessaire (lecture des configmaps/secrets de leur namespace).
+# ===================================================================
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventory-app
+  namespace: inventory
+  labels:
+    app.kubernetes.io/name: inventory-app
+automountServiceAccountToken: false  
+---
+# Role limité au namespace inventory
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: inventory-app-role
+  namespace: inventory
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: inventory-app-binding
+  namespace: inventory
+subjects:
+  - kind: ServiceAccount
+    name: inventory-app
+    namespace: inventory
+roleRef:
+  kind: Role
+  name: inventory-app-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventory-readonly
+  namespace: inventory
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: inventory-readonly-role
+  namespace: inventory
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: inventory-readonly-binding
+  namespace: inventory
+subjects:
+  - kind: ServiceAccount
+    name: inventory-readonly
+    namespace: inventory
+roleRef:
+  kind: Role
+  name: inventory-readonly-role
+  apiGroup: rbac.authorization.k8s.io

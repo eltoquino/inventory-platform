@@ -1,0 +1,53 @@
+# Compiled class files
+*.class
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Kubernetes / local secrets (à NE JAMAIS commiter avec de vraies valeurs)
+k8s/**/secret-real.yaml
+*.pem
+*.key
+!k8s/security/*.example.yaml
+
+# Build outputs
+build/
+out/
+
+# Gros fichiers du rapport (envoyés par mail, pas dans Git)
+docs/rapport-louen-toquin.pdf
+docs/rapport-louen-toquin.docx
+docs/captures/*.png
+docs/captures/*.jpg
+docs/captures/*.jpeg
+!docs/captures/.gitkeep
+
+# Certificats TLS (générés localement)
+certs/
